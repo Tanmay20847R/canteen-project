@@ -754,3 +754,17 @@ button {
     height: 29px;
   }
 }
+input,
+textarea,
+select {
+  color: #222 !important;
+  background-color: #fff !important;
+  -webkit-text-fill-color: #222 !important;
+  opacity: 1 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #888 !important;
+  -webkit-text-fill-color: #888 !important;
+}
