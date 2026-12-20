@@ -1,0 +1,17 @@
+
+> canteen-project@0.0.0 dev
+> vite
+
+error when starting dev server:
+  Plugin: vite:command-lock
+  Error: Found another Vite dev process for this project at http://localhost:5173/ (PID 13433).
+  Pass --bypass-lock to bypass this check.
+      at scanCommandLocks (file:///workspaces/canteen-project/node_modules/vite/dist/node/cli.js:751:9)
+      at async Object.publish (file:///workspaces/canteen-project/node_modules/vite/dist/node/cli.js:818:4)
+      at async BasicMinimalPluginContext.configureServer (file:///workspaces/canteen-project/node_modules/vite/dist/node/cli.js:862:3)
+      at async applyMiddlewares (file:///workspaces/canteen-project/node_modules/vite/dist/node/chunks/node.js:26380:84)
+      at async _createServer (file:///workspaces/canteen-project/node_modules/vite/dist/node/chunks/node.js:26292:3)
+      at async CAC.<anonymous> (file:///workspaces/canteen-project/node_modules/vite/dist/node/cli.js:975:18) {
+    plugin: 'vite:command-lock',
+    hook: 'configureServer'
+  }
