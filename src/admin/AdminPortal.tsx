@@ -6,6 +6,8 @@ import AdminDashboard from './AdminDashboard'
 export default function AdminPortal() {
   const [checking, setChecking] = useState(true)
   const [authorized, setAuthorized] = useState(false)
+  const [loggingOut, setLoggingOut] = useState(false)
+  const [logoutNotice, setLogoutNotice] = useState('')
 
   useEffect(() => {
     async function checkOwner() {
@@ -41,21 +43,44 @@ export default function AdminPortal() {
   }, [])
 
   async function logout() {
-    await supabase.auth.signOut()
-    setAuthorized(false)
+    if (loggingOut) return
+    setLoggingOut(true)
+    setLogoutNotice('')
+
+    try {
+      const { error } = await supabase.auth.signOut({ scope: 'local' })
+      if (error) {
+        // Local sign-out can clear browser storage even when server revocation fails.
+        const { data, error: sessionError } = await supabase.auth.getSession()
+        if (sessionError || data.session) {
+          throw sessionError ?? error
+        }
+        setLogoutNotice('Signed out of this browser. Server sign-out could not be confirmed.')
+      }
+      setAuthorized(false)
+    } catch {
+      setLogoutNotice('Could not confirm sign-out from this browser. Please try again before leaving.')
+    } finally {
+      setLoggingOut(false)
+    }
   }
 
   if (checking) {
     return <div className="admin-loading">Checking owner access...</div>
   }
 
-  if (!authorized) {
-    return (
-      <AdminLogin
-        onLogin={() => setAuthorized(true)}
-      />
-    )
-  }
-
-  return <AdminDashboard onLogout={logout} />
+  return (
+    <>
+      {logoutNotice && <div className="admin-login-error" role="alert">{logoutNotice}</div>}
+      {loggingOut && <div role="status">Signing out...</div>}
+      {authorized ? (
+        <AdminDashboard onLogout={logout} />
+      ) : (
+        <AdminLogin onLogin={() => {
+          setLogoutNotice('')
+          setAuthorized(true)
+        }} />
+      )}
+    </>
+  )
 }
